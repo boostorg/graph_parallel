@@ -222,8 +222,11 @@ struct uneven_block
   SizeType operator()(SizeType i) const
   {
     BOOST_ASSERT (i >= (SizeType) 0 && i < (SizeType) n); // check for valid range
-    size_vector::const_iterator lb = std::lower_bound(local_starts.begin(), local_starts.end(), (std::size_t) i);
-    return ((SizeType)(*lb) == i ? lb : --lb) - local_starts.begin();
+    // Empty blocks share their start with the next block. The owner is the
+    // last processor whose block starts at or before i.
+    size_vector::const_iterator ub = std::upper_bound(
+        local_starts.begin(), local_starts.end(), static_cast<std::size_t>(i));
+    return static_cast<SizeType>(ub - local_starts.begin() - 1);
   }
 
   // Find the starting index for processor with the given id
