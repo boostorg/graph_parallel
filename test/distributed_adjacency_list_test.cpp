@@ -16,6 +16,7 @@
 #include <boost/graph/parallel/distribution.hpp>
 #include <iostream>
 #include <cassert>
+#include <vector>
 #include <boost/core/lightweight_test.hpp>
 
 #ifdef BOOST_NO_EXCEPTIONS
@@ -45,6 +46,13 @@ int main(int argc, char** argv)
 
   mpi_process_group pg;
   parallel::block dist(pg, 20);
+
+  // All ranks have the same start, but only the last one owns elements.
+  std::vector<std::size_t> sizes(num_processes(pg), 0);
+  sizes.back() = 2;
+  parallel::uneven_block uneven(pg, sizes);
+  BOOST_TEST_EQ(uneven(0), num_processes(pg) - 1);
+  BOOST_TEST_EQ(uneven(1), num_processes(pg) - 1);
 
   typedef adjacency_list<listS, distributedS<mpi_process_group, vecS>,
                          bidirectionalS> Graph1;
